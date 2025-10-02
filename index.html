@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Productivity Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(232, 213, 196, 0.4) 0px,
+                    rgba(232, 213, 196, 0.4) 3px,
+                    transparent 3px,
+                    transparent 6px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(212, 181, 160, 0.35) 0px,
+                    rgba(212, 181, 160, 0.35) 3px,
+                    transparent 3px,
+                    transparent 6px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(194, 140, 92, 0.15) 0px,
+                    rgba(194, 140, 92, 0.15) 1px,
+                    transparent 1px,
+                    transparent 3px
+                ),
+                radial-gradient(circle at 20% 30%, rgba(218, 165, 105, 0.5) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(194, 140, 92, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(161, 136, 127, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 10% 80%, rgba(201, 160, 122, 0.4) 0%, transparent 35%),
+                linear-gradient(135deg, #E8D5C4 0%, #D4B5A0 30%, #C9A07A 70%, #B8956A 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(218, 165, 105, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(194, 140, 92, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1) translate(0, 0);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.1) translate(2%, 2%);
+            }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 60% 40%, rgba(161, 136, 127, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 30% 60%, rgba(141, 110, 99, 0.15) 0%, transparent 45%);
+            pointer-events: none;
+            z-index: 0;
+            animation: backgroundShift2 25s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift2 {
+            0%, 100% {
+                opacity: 0.6;
+                transform: translate(0, 0) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-3%, 3%) scale(1.05);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: #5D4037;
+            margin-bottom: 40px;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(93, 64, 55, 0.1);
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+
+        .date-display {
+            font-size: 1.1em;
+            opacity: 0.8;
+            font-style: italic;
+            color: #6D4C41;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 14px 28px;
+            background: rgba(139, 109, 89, 0.3);
+            border: 2px solid rgba(121, 85, 72, 0.4);
+            border-radius: 8px;
+            color: #5D4037;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 6px rgba(93, 64, 55, 0.1);
+        }
+
+        .nav-tab:hover {
+            background: rgba(161, 136, 127, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(93, 64, 55, 0.15);
+        }
+
+        .nav-tab.active {
+            background: #D7CCC8;
+            color: #4E342E;
+            border-color: #A1887F;
+            box-shadow: 0 6px 15px rgba(93, 64, 55, 0.2);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #F5F0EC 0%, #EFE6DD 100%);
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 
+                0 8px 16px rgba(93, 64, 55, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(161, 136, 127, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 
+                0 12px 24px rgba(93, 64, 55, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .card-title {
+            font-size: 1.8em;
+            color: #5D4037;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 400;
+            border-bottom: 2px solid rgba(161, 136, 127, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="date"], input[type="time"], textarea, select {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid rgba(161, 136, 127, 0.4);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.6);
+            color: #4E342E;
+            font-family: 'Georgia', serif;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #A1887F;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 3px rgba(161, 136, 127, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Georgia', serif;
+        }
+
+        button {
+            padding: 14px 28px;
+            background: linear-gradient(145deg, #A1887F 0%, #8D6E63 100%);
+            color: #FFF8F0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(93, 64, 55, 0.2);
+            font-family: 'Georgia', serif;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(93, 64, 55, 0.3);
+            background: linear-gradient(145deg, #8D6E63 0%, #795548 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .task-item, .note-item, .goal-item, .habit-item, .event-item {
+            padding: 18px;
+            background: rgba(255, 248, 240, 0.7);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(161, 136, 127, 0.2);
+            box-shadow: 0 2px 4px rgba(93, 64, 55, 0.08);
+        }
+
+        .task-item:hover, .note-item:hover, .goal-item:hover, .habit-item:hover, .event-item:hover {
+            background: rgba(255, 248, 240, 0.9);
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(93, 64, 55, 0.12);
+        }
+
+        .task-item.completed {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .delete-btn {
+            padding: 10px 18px;
+            background: linear-gradient(145deg, #C97B63 0%, #B26A5A 100%);
+            font-size: 14px;
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(145deg, #B26A5A 0%, #A1594C 100%);
+        }
+
+        .complete-btn {
+            padding: 10px 18px;
+            background: linear-gradient(145deg, #81A67E 0%, #6B9468 100%);
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .complete-btn:hover {
+            background: linear-gradient(145deg, #6B9468 0%, #5A8057 100%);
+        }
+
+        .timer-display {
+            font-size: 5em;
+            text-align: center;
+            color: #6D4C41;
+            margin: 40px 0;
+            font-weight: 300;
+            text-shadow: 2px 2px 4px rgba(93, 64, 55, 0.1);
+            letter-spacing: 4px;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .habit-tracker {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .habit-day {
+            aspect-ratio: 1;
+            border: 2px solid rgba(161, 136, 127, 0.4);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            background: rgba(255, 248, 240, 0.6);
+            color: #5D4037;
+            font-weight: 600;
+        }
+
+        .habit-day:hover {
+            border-color: #A1887F;
+            background: rgba(255, 248, 240, 0.9);
+            transform: scale(1.05);
+        }
+
+        .habit-day.checked {
+            background: linear-gradient(145deg, #A1887F 0%, #8D6E63 100%);
+            color: #FFF8F0;
+            border-color: #8D6E63;
+            box-shadow: 0 4px 8px rgba(93, 64, 55, 0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: rgba(161, 136, 127, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 12px;
+            border: 1px solid rgba(161, 136, 127, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #A1887F 0%, #8D6E63 100%);
+            transition: width 0.5s ease;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .note-content {
+            margin-top: 12px;
+            color: #6D4C41;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .goal-deadline {
+            color: #8D6E63;
+            font-size: 0.9em;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .event-time {
+            color: #6D4C41;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(161, 136, 127, 0.2);
+            outline: none;
+            margin-top: 10px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8D6E63;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(93, 64, 55, 0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8D6E63;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(93, 64, 55, 0.3);
+            border: none;
+        }
+
+        ::placeholder {
+            color: rgba(93, 64, 55, 0.5);
+            font-style: italic;
+        }
+
+        .project-card {
+            background: rgba(255, 248, 240, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(93, 64, 55, 0.1);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(161, 136, 127, 0.2);
+        }
+
+        .project-header h3 {
+            color: #5D4037;
+            font-size: 1.3em;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .project-count {
+            background: rgba(141, 110, 99, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            color: #6D4C41;
+            font-weight: 600;
+        }
+
+        .project-task-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(161, 136, 127, 0.2);
+        }
+
+        .project-task-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateX(3px);
+        }
+
+        .project-task-item.completed {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .project-task-text {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .task-due-date {
+            font-size: 0.85em;
+            color: #8D6E63;
+            font-style: italic;
+            margin-top: 4px;
+        }
+
+        .task-due-date.overdue {
+            color: #C97B63;
+            font-weight: 600;
+        }
+
+        .task-due-date.today {
+            color: #6B9468;
+            font-weight: 600;
+        }
+
+        .project-task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .project-task-actions button {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .priority-high {
+            background: rgba(201, 123, 99, 0.3);
+            color: #B26A5A;
+            border: 1px solid rgba(201, 123, 99, 0.5);
+        }
+
+        .priority-medium {
+            background: rgba(141, 110, 99, 0.3);
+            color: #6D4C41;
+            border: 1px solid rgba(141, 110, 99, 0.5);
+        }
+
+        .priority-low {
+            background: rgba(161, 136, 127, 0.2);
+            color: #8D6E63;
+            border: 1px solid rgba(161, 136, 127, 0.4);
+        }
+
+        .project-progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .project-progress-bar {
+            flex: 1;
+            height: 20px;
+            background: rgba(161, 136, 127, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(161, 136, 127, 0.3);
+        }
+
+        .project-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6B9468 0%, #81A67E 100%);
+            transition: width 0.5s ease;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3);
+        }
+
+        .project-progress-text {
+            font-weight: 600;
+            color: #6D4C41;
+            min-width: 40px;
+        }
+
+        .dashboard-stat {
+            padding: 15px;
+            background: rgba(255, 248, 240, 0.7);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 600;
+            color: #6D4C41;
+        }
+
+        .stat-label {
+            color: #8D6E63;
+            font-size: 0.9em;
+        }
+
+        .deadline-item {
+            padding: 12px;
+            background: rgba(255, 248, 240, 0.7);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid #A1887F;
+        }
+
+        .deadline-item.urgent {
+            border-left-color: #C97B63;
+            background: rgba(201, 123, 99, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌱 New Roots</h1>
+            <div class="date-display" id="dateDisplay"></div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('dashboard')">🏠 Dashboard</button>
+            <button class="nav-tab" onclick="showSection('projects')">🚀 Projects</button>
+            <button class="nav-tab" onclick="showSection('tasks')">📋 Tasks</button>
+            <button class="nav-tab" onclick="showSection('notes')">📝 Notes</button>
+            <button class="nav-tab" onclick="showSection('goals')">🎯 Goals</button>
+            <button class="nav-tab" onclick="showSection('habits')">⭐ Habits</button>
+            <button class="nav-tab" onclick="showSection('focus')">🕯️ Focus</button>
+            <button class="nav-tab" onclick="showSection('calendar')">📅 Calendar</button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="grid-layout">
+                <!-- Gratitude Journal -->
+                <div class="card gratitude-card" style="grid-column: span 2; background: linear-gradient(145deg, #E8CDB8 0%, #DDB896 100%) !important; border: 3px solid #C4956B !important; box-shadow: 0 10px 25px rgba(196, 149, 107, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;">
+                    <h2 class="card-title" style="color: #8B5A3C !important; border-bottom: 2px solid rgba(196, 149, 107, 0.4) !important;">🙏 Gratitude Journal</h2>
+                    <div style="margin-bottom: 20px;">
+                        <textarea id="gratitudeInput" placeholder="What are you grateful for today?" style="width: 100%; min-height: 80px; margin-bottom: 10px; background: rgba(255, 250, 245, 0.95) !important; border: 2px solid rgba(196, 149, 107, 0.5) !important;"></textarea>
+                        <button onclick="addGratitude()" style="width: 100%; background: linear-gradient(145deg, #C4956B 0%, #B8855E 100%) !important;">Add Gratitude</button>
+                    </div>
+                    <div id="gratitudeList"></div>
+                </div>
+
+                <!-- Today's Overview -->
+                <div class="card">
+                    <h2 class="card-title">📅 Today's Overview</h2>
+                    <div id="todayOverview"></div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card">
+                    <h2 class="card-title">⚡ Quick Stats</h2>
+                    <div id="quickStats"></div>
+                </div>
+
+                <!-- Project Progress -->
+                <div class="card">
+                    <h2 class="card-title">📊 Project Progress</h2>
+                    <div id="projectProgress"></div>
+                </div>
+
+                <!-- Upcoming Deadlines -->
+                <div class="card">
+                    <h2 class="card-title">⏰ Upcoming Deadlines</h2>
+                    <div id="upcomingDeadlines"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div id="projects" class="content-section">
+            <div class="card">
+                <h2 class="card-title">🚀 My Projects</h2>
+                <div class="grid-layout">
+                    <!-- Planter Business -->
+                    <div class="project-card" style="border-left: 4px solid #6B9468;">
+                        <div class="project-header">
+                            <h3>🌱 Planter Business</h3>
+                            <span class="project-count" id="planter-count">0 tasks</span>
+                        </div>
+                        <div class="input-group" style="margin-top: 15px; flex-wrap: wrap;">
+                            <input type="text" id="planter-task" placeholder="Add task..." style="flex: 1 1 100%;">
+                            <input type="date" id="planter-date" style="flex: 1;">
+                            <select id="planter-priority" style="flex: 0.5;">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <button onclick="addProjectTask('planter')" style="width: 100%; margin-bottom: 15px;">Add Task</button>
+                        <div class="project-progress-container">
+                            <div class="project-progress-bar">
+                                <div class="project-progress-fill" id="planter-progress" style="width: 0%;"></div>
+                            </div>
+                            <span class="project-progress-text" id="planter-progress-text">0%</span>
+                        </div>
+                        <div id="planter-list"></div>
+                    </div>
+
+                    <!-- Cash Discount Business -->
+                    <div class="project-card" style="border-left: 4px solid #C97B63;">
+                        <div class="project-header">
+                            <h3>💳 Cash Discount Business</h3>
+                            <span class="project-count" id="cash-count">0 tasks</span>
+                        </div>
+                        <div class="input-group" style="margin-top: 15px; flex-wrap: wrap;">
+                            <input type="text" id="cash-task" placeholder="Add task..." style="flex: 1 1 100%;">
+                            <input type="date" id="cash-date" style="flex: 1;">
+                            <select id="cash-priority" style="flex: 0.5;">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <button onclick="addProjectTask('cash')" style="width: 100%; margin-bottom: 15px;">Add Task</button>
+                        <div class="project-progress-container">
+                            <div class="project-progress-bar">
+                                <div class="project-progress-fill" id="cash-progress" style="width: 0%;"></div>
+                            </div>
+                            <span class="project-progress-text" id="cash-progress-text">0%</span>
+                        </div>
+                        <div id="cash-list"></div>
+                    </div>
+
+                    <!-- Meditation Business -->
+                    <div class="project-card" style="border-left: 4px solid #8D6E63;">
+                        <div class="project-header">
+                            <h3>🧘 Meditation Business</h3>
+                            <span class="project-count" id="meditation-count">0 tasks</span>
+                        </div>
+                        <div class="input-group" style="margin-top: 15px; flex-wrap: wrap;">
+                            <input type="text" id="meditation-task" placeholder="Add task..." style="flex: 1 1 100%;">
+                            <input type="date" id="meditation-date" style="flex: 1;">
+                            <select id="meditation-priority" style="flex: 0.5;">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <button onclick="addProjectTask('meditation')" style="width: 100%; margin-bottom: 15px;">Add Task</button>
+                        <div class="project-progress-container">
+                            <div class="project-progress-bar">
+                                <div class="project-progress-fill" id="meditation-progress" style="width: 0%;"></div>
+                            </div>
+                            <span class="project-progress-text" id="meditation-progress-text">0%</span>
+                        </div>
+                        <div id="meditation-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div id="tasks" class="content-section">
+            <div class="card">
+                <h2 class="card-title">📋 My Tasks</h2>
+                <div class="input-group">
+                    <input type="text" id="taskInput" placeholder="What needs to be done?">
+                    <button onclick="addTask()">Add Task</button>
+                </div>
+                <div id="taskList"></div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div id="notes" class="content-section">
+            <div class="card">
+                <h2 class="card-title">📝 My Notes</h2>
+                <div class="input-group">
+                    <input type="text" id="noteTitle" placeholder="Note title">
+                </div>
+                <textarea id="noteContent" placeholder="Write your thoughts here..."></textarea>
+                <button onclick="addNote()" style="margin-top: 15px;">Save Note</button>
+                <div id="noteList" style="margin-top: 30px;"></div>
+            </div>
+        </div>
+
+        <!-- Goals Section -->
+        <div id="goals" class="content-section">
+            <div class="card">
+                <h2 class="card-title">🎯 My Goals</h2>
+                <div class="input-group">
+                    <input type="text" id="goalInput" placeholder="What's your goal?">
+                    <input type="date" id="goalDeadline">
+                    <button onclick="addGoal()">Add Goal</button>
+                </div>
+                <div id="goalList"></div>
+            </div>
+        </div>
+
+        <!-- Habits Section -->
+        <div id="habits" class="content-section">
+            <div class="card">
+                <h2 class="card-title">⭐ Habit Tracker</h2>
+                <div class="input-group">
+                    <input type="text" id="habitInput" placeholder="New habit to track">
+                    <button onclick="addHabit()">Add Habit</button>
+                </div>
+                <div id="habitList"></div>
+            </div>
+        </div>
+
+        <!-- Focus Section -->
+        <div id="focus" class="content-section">
+            <div class="card">
+                <h2 class="card-title">🕯️ Focus Timer</h2>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-controls">
+                    <button onclick="startTimer()">Start</button>
+                    <button onclick="pauseTimer()">Pause</button>
+                    <button onclick="resetTimer()">Reset</button>
+                    <button onclick="setTimer(25)">25 min</button>
+                    <button onclick="setTimer(50)">50 min</button>
+                    <button onclick="setTimer(5)">5 min Break</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div id="calendar" class="content-section">
+            <div class="card">
+                <h2 class="card-title">📅 My Calendar</h2>
+                <div class="input-group">
+                    <input type="text" id="eventTitle" placeholder="Event title">
+                    <input type="date" id="eventDate">
+                    <input type="time" id="eventTime">
+                    <button onclick="addEvent()">Add Event</button>
+                </div>
+                <div id="eventList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage - Load from browser storage or use defaults
+        let tasks = JSON.parse(localStorage.getItem('newRootsTasks')) || [];
+        let notes = JSON.parse(localStorage.getItem('newRootsNotes')) || [];
+        let goals = JSON.parse(localStorage.getItem('newRootsGoals')) || [];
+        let habits = JSON.parse(localStorage.getItem('newRootsHabits')) || [];
+        let events = JSON.parse(localStorage.getItem('newRootsEvents')) || [];
+        let gratitudes = JSON.parse(localStorage.getItem('newRootsGratitudes')) || [];
+        let projects = JSON.parse(localStorage.getItem('newRootsProjects')) || {
+            planter: [],
+            cash: [],
+            meditation: []
+        };
+        let timerInterval = null;
+        let timeLeft = 1500;
+        let isRunning = false;
+
+        // Save data to browser storage
+        function saveData() {
+            localStorage.setItem('newRootsTasks', JSON.stringify(tasks));
+            localStorage.setItem('newRootsNotes', JSON.stringify(notes));
+            localStorage.setItem('newRootsGoals', JSON.stringify(goals));
+            localStorage.setItem('newRootsHabits', JSON.stringify(habits));
+            localStorage.setItem('newRootsEvents', JSON.stringify(events));
+            localStorage.setItem('newRootsGratitudes', JSON.stringify(gratitudes));
+            localStorage.setItem('newRootsProjects', JSON.stringify(projects));
+        }
+
+        // Display current date
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', options);
+        }
+        updateDate();
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Tasks
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            if (input.value.trim()) {
+                tasks.push({ text: input.value, completed: false, id: Date.now() });
+                input.value = '';
+                saveData();
+                renderTasks();
+            }
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) task.completed = !task.completed;
+            saveData();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveData();
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = tasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''}">
+                    <span>${task.text}</span>
+                    <div>
+                        <button class="complete-btn" onclick="toggleTask(${task.id})">
+                            ${task.completed ? '↩️ Undo' : '✓ Done'}
+                        </button>
+                        <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Notes
+        function addNote() {
+            const title = document.getElementById('noteTitle');
+            const content = document.getElementById('noteContent');
+            if (title.value.trim() && content.value.trim()) {
+                notes.push({ title: title.value, content: content.value, id: Date.now() });
+                title.value = '';
+                content.value = '';
+                saveData();
+                renderNotes();
+            }
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            saveData();
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('noteList');
+            list.innerHTML = notes.map(note => `
+                <div class="note-item">
+                    <div style="flex: 1;">
+                        <strong>${note.title}</strong>
+                        <div class="note-content">${note.content}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteNote(${note.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Goals
+        function addGoal() {
+            const input = document.getElementById('goalInput');
+            const deadline = document.getElementById('goalDeadline');
+            if (input.value.trim()) {
+                goals.push({ 
+                    text: input.value, 
+                    deadline: deadline.value,
+                    progress: 0,
+                    id: Date.now() 
+                });
+                input.value = '';
+                deadline.value = '';
+                saveData();
+                renderGoals();
+            }
+        }
+
+        function deleteGoal(id) {
+            goals = goals.filter(g => g.id !== id);
+            saveData();
+            renderGoals();
+        }
+
+        function updateProgress(id, value) {
+            const goal = goals.find(g => g.id === id);
+            if (goal) goal.progress = Math.min(100, Math.max(0, value));
+            saveData();
+            renderGoals();
+        }
+
+        function renderGoals() {
+            const list = document.getElementById('goalList');
+            list.innerHTML = goals.map(goal => `
+                <div class="goal-item">
+                    <div style="flex: 1;">
+                        <strong>${goal.text}</strong>
+                        ${goal.deadline ? `<div class="goal-deadline">Target: ${new Date(goal.deadline).toLocaleDateString()}</div>` : ''}
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${goal.progress}%"></div>
+                        </div>
+                        <input type="range" min="0" max="100" value="${goal.progress}" 
+                               onchange="updateProgress(${goal.id}, this.value)"
+                               style="width: 100%; margin-top: 10px;">
+                        <div style="text-align: center; margin-top: 5px; color: #6D4C41;">${goal.progress}% Complete</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteGoal(${goal.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Habits
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            if (input.value.trim()) {
+                habits.push({ 
+                    name: input.value, 
+                    days: Array(7).fill(false),
+                    id: Date.now() 
+                });
+                input.value = '';
+                saveData();
+                renderHabits();
+            }
+        }
+
+        function toggleHabitDay(habitId, dayIndex) {
+            const habit = habits.find(h => h.id === habitId);
+            if (habit) habit.days[dayIndex] = !habit.days[dayIndex];
+            saveData();
+            renderHabits();
+        }
+
+        function deleteHabit(id) {
+            habits = habits.filter(h => h.id !== id);
+            saveData();
+            renderHabits();
+        }
+
+        function renderHabits() {
+            const list = document.getElementById('habitList');
+            const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            list.innerHTML = habits.map(habit => `
+                <div class="habit-item" style="display: block;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <strong>${habit.name}</strong>
+                        <button class="delete-btn" onclick="deleteHabit(${habit.id})">Delete</button>
+                    </div>
+                    <div class="habit-tracker">
+                        ${habit.days.map((checked, i) => `
+                            <div class="habit-day ${checked ? 'checked' : ''}" 
+                                 onclick="toggleHabitDay(${habit.id}, ${i})">
+                                ${dayNames[i]}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Timer
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timerInterval = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateTimerDisplay();
+                    } else {
+                        pauseTimer();
+                        alert('Focus session complete! Time for a break! 🌵');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = 1500;
+            updateTimerDisplay();
+        }
+
+        function setTimer(minutes) {
+            pauseTimer();
+            timeLeft = minutes * 60;
+            updateTimerDisplay();
+        }
+
+        // Events
+        function addEvent() {
+            const title = document.getElementById('eventTitle');
+            const date = document.getElementById('eventDate');
+            const time = document.getElementById('eventTime');
+            if (title.value.trim() && date.value) {
+                events.push({ 
+                    title: title.value, 
+                    date: date.value,
+                    time: time.value,
+                    id: Date.now() 
+                });
+                title.value = '';
+                date.value = '';
+                time.value = '';
+                saveData();
+                renderEvents();
+            }
+        }
+
+        function deleteEvent(id) {
+            events = events.filter(e => e.id !== id);
+            saveData();
+            renderEvents();
+        }
+
+        function renderEvents() {
+            const list = document.getElementById('eventList');
+            const sortedEvents = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
+            list.innerHTML = sortedEvents.map(event => `
+                <div class="event-item">
+                    <div style="flex: 1;">
+                        <strong>${event.title}</strong>
+                        <div class="event-time">
+                            ${new Date(event.date).toLocaleDateString()} 
+                            ${event.time ? `at ${event.time}` : ''}
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteEvent(${event.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Projects
+        function addProjectTask(projectName) {
+            const taskInput = document.getElementById(`${projectName}-task`);
+            const dateInput = document.getElementById(`${projectName}-date`);
+            const priorityInput = document.getElementById(`${projectName}-priority`);
+            
+            if (taskInput.value.trim()) {
+                projects[projectName].push({
+                    text: taskInput.value,
+                    dueDate: dateInput.value,
+                    priority: priorityInput.value,
+                    completed: false,
+                    id: Date.now()
+                });
+                taskInput.value = '';
+                dateInput.value = '';
+                priorityInput.value = 'medium';
+                saveData();
+                renderProject(projectName);
+                renderDashboard();
+            }
+        }
+
+        function toggleProjectTask(projectName, id) {
+            const task = projects[projectName].find(t => t.id === id);
+            if (task) task.completed = !task.completed;
+            saveData();
+            renderProject(projectName);
+            renderDashboard();
+        }
+
+        function deleteProjectTask(projectName, id) {
+            projects[projectName] = projects[projectName].filter(t => t.id !== id);
+            saveData();
+            renderProject(projectName);
+            renderDashboard();
+        }
+
+        function getDueDateStatus(dueDate) {
+            if (!dueDate) return '';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+            
+            if (due < today) return 'overdue';
+            if (due.getTime() === today.getTime()) return 'today';
+            return '';
+        }
+
+        function formatDueDate(dueDate) {
+            if (!dueDate) return '';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+            
+            const diffTime = due - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return `Overdue by ${Math.abs(diffDays)} day${Math.abs(diffDays) === 1 ? '' : 's'}`;
+            if (diffDays === 0) return 'Due Today';
+            if (diffDays === 1) return 'Due Tomorrow';
+            if (diffDays <= 7) return `Due in ${diffDays} days`;
+            return `Due ${due.toLocaleDateString()}`;
+        }
+
+        function renderProject(projectName) {
+            const list = document.getElementById(`${projectName}-list`);
+            const projectTasks = projects[projectName];
+            const count = document.getElementById(`${projectName}-count`);
+            
+            const activeTasks = projectTasks.filter(t => !t.completed).length;
+            const totalTasks = projectTasks.length;
+            const completedTasks = totalTasks - activeTasks;
+            const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            
+            count.textContent = `${activeTasks} task${activeTasks === 1 ? '' : 's'}`;
+            
+            // Update progress bar
+            const progressBar = document.getElementById(`${projectName}-progress`);
+            const progressText = document.getElementById(`${projectName}-progress-text`);
+            if (progressBar && progressText) {
+                progressBar.style.width = `${progressPercent}%`;
+                progressText.textContent = `${progressPercent}%`;
+            }
+            
+            const sortedTasks = [...projectTasks].sort((a, b) => {
+                if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                const priorityOrder = { high: 0, medium: 1, low: 2 };
+                if (priorityOrder[a.priority] !== priorityOrder[b.priority]) {
+                    return priorityOrder[a.priority] - priorityOrder[b.priority];
+                }
+                if (!a.dueDate) return 1;
+                if (!b.dueDate) return -1;
+                return new Date(a.dueDate) - new Date(b.dueDate);
+            });
+            
+            list.innerHTML = sortedTasks.map(task => `
+                <div class="project-task-item ${task.completed ? 'completed' : ''}">
+                    <div class="project-task-text">
+                        <span>${task.text}<span class="priority-badge priority-${task.priority}">${task.priority.toUpperCase()}</span></span>
+                    </div>
+                    ${task.dueDate ? `<div class="task-due-date ${getDueDateStatus(task.dueDate)}">${formatDueDate(task.dueDate)}</div>` : ''}
+                    <div class="project-task-actions">
+                        <button class="complete-btn" onclick="toggleProjectTask('${projectName}', ${task.id})">
+                            ${task.completed ? '↩️ Undo' : '✓'}
+                        </button>
+                        <button class="delete-btn" onclick="deleteProjectTask('${projectName}', ${task.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            renderGratitudes();
+            renderTodayOverview();
+            renderProjectProgress();
+            renderQuickStats();
+            renderUpcomingDeadlines();
+        }
+
+        // Gratitude Journal
+        function addGratitude() {
+            const input = document.getElementById('gratitudeInput');
+            if (input.value.trim()) {
+                gratitudes.unshift({
+                    text: input.value,
+                    date: new Date().toISOString(),
+                    id: Date.now()
+                });
+                input.value = '';
+                saveData();
+                renderGratitudes();
+            }
+        }
+
+        function deleteGratitude(id) {
+            gratitudes = gratitudes.filter(g => g.id !== id);
+            saveData();
+            renderGratitudes();
+        }
+
+        function renderGratitudes() {
+            const container = document.getElementById('gratitudeList');
+            if (gratitudes.length === 0) {
+                container.innerHTML = '<p style="color: #8B5A3C; font-style: italic; text-align: center;">Start your gratitude journey today... 🙏</p>';
+            } else {
+                container.innerHTML = gratitudes.slice(0, 10).map(item => {
+                    const date = new Date(item.date);
+                    const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+                    const formattedDate = date.toLocaleDateString('en-US', options);
+                    
+                    return `
+                        <div class="gratitude-entry" style="background: rgba(255, 250, 245, 0.9); border-left: 4px solid #C4956B;">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="flex: 1;">
+                                    <div style="color: #B8855E; font-size: 0.85em; margin-bottom: 5px; font-style: italic; font-weight: 600;">${formattedDate}</div>
+                                    <div style="color: #5D4037; line-height: 1.6;">${item.text}</div>
+                                </div>
+                                <button class="delete-btn" onclick="deleteGratitude(${item.id})" style="margin-left: 10px;">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                if (gratitudes.length > 10) {
+                    container.innerHTML += `<p style="color: #8B5A3C; font-size: 0.9em; text-align: center; margin-top: 10px;">Showing latest 10 entries (${gratitudes.length} total)</p>`;
+                }
+            }
+        }
+
+        function renderTodayOverview() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            let todayTasks = [];
+            Object.keys(projects).forEach(projectName => {
+                projects[projectName].forEach(task => {
+                    if (task.dueDate) {
+                        const taskDate = new Date(task.dueDate);
+                        taskDate.setHours(0, 0, 0, 0);
+                        if (taskDate.getTime() === today.getTime() && !task.completed) {
+                            todayTasks.push({ ...task, project: projectName });
+                        }
+                    }
+                });
+            });
+
+            const container = document.getElementById('todayOverview');
+            if (todayTasks.length === 0) {
+                container.innerHTML = '<p style="color: #8D6E63; font-style: italic;">No tasks due today. Enjoy your day! ☀️</p>';
+            } else {
+                container.innerHTML = todayTasks.map(task => `
+                    <div class="deadline-item">
+                        <strong>${task.text}</strong>
+                        <span class="priority-badge priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                        <div style="color: #8D6E63; font-size: 0.9em; margin-top: 5px;">
+                            ${task.project === 'planter' ? '🌱 Planter' : task.project === 'cash' ? '💳 Cash Discount' : '🧘 Meditation'} Business
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderProjectProgress() {
+            const container = document.getElementById('projectProgress');
+            const projectNames = { planter: '🌱 Planter', cash: '💳 Cash Discount', meditation: '🧘 Meditation' };
+            
+            let html = '';
+            Object.keys(projects).forEach(key => {
+                const total = projects[key].length;
+                const completed = projects[key].filter(t => t.completed).length;
+                const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+                
+                html += `
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span style="font-weight: 600; color: #5D4037;">${projectNames[key]}</span>
+                            <span style="color: #6D4C41;">${completed}/${total}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percent}%; background: linear-gradient(90deg, #6B9468 0%, #81A67E 100%);"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function renderQuickStats() {
+            const container = document.getElementById('quickStats');
+            
+            let totalTasks = 0;
+            let completedToday = 0;
+            let overdueTasks = 0;
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            Object.keys(projects).forEach(key => {
+                projects[key].forEach(task => {
+                    totalTasks++;
+                    if (task.completed) completedToday++;
+                    if (task.dueDate && !task.completed) {
+                        const due = new Date(task.dueDate);
+                        due.setHours(0, 0, 0, 0);
+                        if (due < today) overdueTasks++;
+                    }
+                });
+            });
+            
+            container.innerHTML = `
+                <div class="dashboard-stat">
+                    <div>
+                        <div class="stat-label">Total Tasks</div>
+                        <div class="stat-number">${totalTasks}</div>
+                    </div>
+                    <div style="font-size: 2em;">📋</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div>
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-number">${completedToday}</div>
+                    </div>
+                    <div style="font-size: 2em;">✓</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div>
+                        <div class="stat-label">Overdue</div>
+                        <div class="stat-number" style="color: ${overdueTasks > 0 ? '#C97B63' : '#6B9468'};">${overdueTasks}</div>
+                    </div>
+                    <div style="font-size: 2em;">⚠️</div>
+                </div>
+            `;
+        }
+
+        function renderUpcomingDeadlines() {
+            const container = document.getElementById('upcomingDeadlines');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            let upcomingTasks = [];
+            Object.keys(projects).forEach(projectName => {
+                projects[projectName].forEach(task => {
+                    if (task.dueDate && !task.completed) {
+                        const taskDate = new Date(task.dueDate);
+                        taskDate.setHours(0, 0, 0, 0);
+                        const daysUntil = Math.ceil((taskDate - today) / (1000 * 60 * 60 * 24));
+                        if (daysUntil >= 0 && daysUntil <= 7) {
+                            upcomingTasks.push({ ...task, project: projectName, daysUntil });
+                        }
+                    }
+                });
+            });
+            
+            upcomingTasks.sort((a, b) => a.daysUntil - b.daysUntil);
+            
+            if (upcomingTasks.length === 0) {
+                container.innerHTML = '<p style="color: #8D6E63; font-style: italic;">No upcoming deadlines in the next 7 days. 🌅</p>';
+            } else {
+                const projectNames = { planter: '🌱 Planter', cash: '💳 Cash Discount', meditation: '🧘 Meditation' };
+                container.innerHTML = upcomingTasks.map(task => `
+                    <div class="deadline-item ${task.daysUntil <= 1 ? 'urgent' : ''}">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <strong>${task.text}</strong>
+                                <span class="priority-badge priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                                <div style="color: #8D6E63; font-size: 0.9em; margin-top: 5px;">
+                                    ${projectNames[task.project]} Business
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="task-due-date ${getDueDateStatus(task.dueDate)}">${formatDueDate(task.dueDate)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initialize
+        renderProject('planter');
+        renderProject('cash');
+        renderProject('meditation');
+        renderTasks();
+        renderNotes();
+        renderGoals();
+        renderHabits();
+        renderEvents();
+        renderGratitudes();
+        renderDashboard();
+
+        // Keyboard shortcuts
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+        
+        document.getElementById('gratitudeInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) addGratitude();
+        });
+    </script>
+</body>
+</html>
