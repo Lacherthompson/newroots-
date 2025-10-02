@@ -847,6 +847,29 @@
     </div>
 
     <script>
+        // Password protection
+        const APP_PASSWORD = "newroots2024"; // Change this to your desired password
+        
+        function checkPassword() {
+            const savedPassword = sessionStorage.getItem('appAuthenticated');
+            if (savedPassword !== 'true') {
+                const enteredPassword = prompt('Enter password to access New Roots:');
+                if (enteredPassword === APP_PASSWORD) {
+                    sessionStorage.setItem('appAuthenticated', 'true');
+                } else {
+                    alert('Incorrect password. Access denied.');
+                    document.body.innerHTML = '<div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: Georgia; color: #5D4037;"><h1>🔒 Access Denied</h1></div>';
+                    return false;
+                }
+            }
+            return true;
+        }
+        
+        // Run password check immediately
+        if (!checkPassword()) {
+            throw new Error('Authentication failed');
+        }
+
         // Data storage - Load from browser storage or use defaults
         let tasks = JSON.parse(localStorage.getItem('newRootsTasks')) || [];
         let notes = JSON.parse(localStorage.getItem('newRootsNotes')) || [];
